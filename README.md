@@ -1,28 +1,72 @@
-# Electrical Transmission Line Audit: Engineering & ESG Viability Model
+# Simulação Eletromagnética e Auditoria de Perdas: O Impacto do Truncamento no Mercado Livre e no Escopo 2
 
-This repository contains the computational model developed for the undergraduate capstone project (TCC). The Jupyter Notebook (`TCC.ipynb`) provides a comprehensive analysis of 200 km electrical transmission lines, contrasting the Nominal Pi and Exact Pi models to quantify technical deviations, financial exposure, and environmental impacts.
+Repositório contendo os códigos-fonte e algoritmos desenvolvidos para o **Trabalho de Conclusão de Curso (TCC)** em Engenharia de Energias Renováveis pelo **Instituto Federal de São Paulo (IFSP) – Câmpus Matão**.
 
-## Core Objectives
+## Sobre o Projeto
 
-* **Electrodynamic Modeling:** Calculates distributed line parameters, propagation constant ($\gamma$), Surge Impedance Loading (SIL), and signal velocity.
-* **Algorithmic Deviation Analysis:** Evaluates the annual energy dissipation between the Exact and Nominal Pi models through backward sweep mathematical logic, quantifying the calculation error.
-* **ESG & Regulatory Diagnostics:** Translates transmission thermal losses into Scope 2 carbon liabilities according to the GHG Protocol and GRI 305 standards.
-* **Financial Sensitivity (OPEX):** Evaluates the financial exposure tied to energy deficit pricing (PLD Base) and short-term market (CCEE) compensation scenarios.
+Este projeto audita computacionalmente o viés matemático gerado pelo truncamento do **Modelo $\pi$ Nominal** frente ao **Modelo $\pi$ Exato** (parâmetros distribuídos hiperbólicos) em linhas de transmissão operando em Extra Alta Tensão (EAT).
 
-## Outputs & Visualizations
+A simulação processa **8.760 horas** do ano-base de 2025 para demonstrar como a subestimação de perdas técnicas por aproximações de engenharia gera sérios impactos corporativos:
 
-The script automatically generates technical reports and dispatch panels, including:
+1. **Governança Ambiental (ESG):** Passivo oculto na contabilização de emissões indiretas de **Escopo 2** (GHG Protocol / ISO 14064-1).
+2. **Impacto Financeiro:** Exposição orçamentária não provisionada na liquidação spot do Mercado de Curto Prazo (MCP) da **CCEE** ao Preço de Liquidação das Diferenças (PLD).
 
-* Voltage profile curves ($V_{LL}$) under peak load conditions.
-* Voltage modeling bias between analytical methods ($\Delta V$).
-* Current profile curves across the line extension.
-* Spatial technical validation for Ferranti Effect and Short-Circuit events.
+## Estrutura dos Códigos
 
-## Technology Stack
+O repositório é composto por três módulos interconectados.
 
-* **Language:** Python 3.12
-* **Environment:** Jupyter Notebook
-* **Scientific Libraries:** 
-  * `Pandas`: Data structuring and ONS/CCEE dataset normalization.
-  * `NumPy`: Complex vector mathematics and exact hyperbolic matrices.
-  * `Matplotlib`: Data visualization and technical panel generation.
+### 1. Pré-Processamento da Curva de Carga (Apêndice B.1)
+
+`script_ons_carga.py` (ou nome do seu arquivo)
+Extrai e trata a base de dados bruta (formato Parquet) da medição horária do **Operador Nacional do Sistema Elétrico (ONS)**.
+
+* Isola o subsistema Sudeste/Centro-Oeste.
+* Classifica o calendário civil (Dias Úteis, Sábados, Domingos e Feriados Nacionais).
+* Converte a curva de potência real para valores em *per unit* (p.u.).
+
+### 2. Extração Estatística do PLD Horário (Apêndice B.2)
+
+`script_ccee_pld.py` (ou nome do seu arquivo)
+Rotina para o tratamento do Preço de Liquidação das Diferenças (PLD) divulgado pela **Câmara de Comercialização de Energia Elétrica (CCEE)**.
+
+* Define três cenários paramétricos: **Otimista** (piso mensal), **Base** (média anual global) e **Estresse** (teto mensal).
+* Fornece a base de valoração financeira para o déficit energético (R$/ano).
+
+### 3. Simulador Fasorial e Auditoria Principal (Apêndice C)
+
+`main_simulador.py` (ou nome do seu arquivo)
+Motor de cálculo vetorizado em **NumPy** ($< 1$ ms de processamento para 8.760 horas).
+
+* Modela a linha de transmissão (Matrizes ABCD Exata e Nominal).
+* Resolve o fluxo de potência complexa e perdas de efeito Joule.
+* Realiza a integração temporal por **Soma de Riemann Discreta**.
+* Audita o **Passivo de Carbono** ($tCO_2e/$ano) via fator médio do SIN (MCTI) e a **Exposição Financeira** no MCP da CCEE.
+* Gera painéis gráficos (matplotlib) demonstrando o Efeito Ferranti, limites de tensão do ONS e a inversão de viés conforme o carregamento da linha.
+
+## Como Executar
+
+1. Clone este repositório:
+
+```bash
+git clone https://github.com/RuizJGG/TCC-2026.git
+
+```
+
+2. Instale as dependências requeridas:
+
+```bash
+pip install numpy pandas matplotlib pyarrow
+
+```
+
+3. Certifique-se de que as bases de dados oficiais do ONS e da CCEE estão alocadas na pasta `dados/` conforme especificado nos scripts.
+4. Execute o simulador principal:
+
+```bash
+python main_simulador.py
+
+```
+
+## Autor e Agradecimentos
+
+Desenvolvido por **João Gabriel Ruiz Gonçalves** sob orientação do IFSP. O modelo computacional possui código aberto para fomentar a rastreabilidade e a transparência em auditorias climáticas e contábeis no setor elétrico, refutando a justificativa de "alto custo computacional" para aproximações matemáticas.
