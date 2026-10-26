@@ -43,30 +43,6 @@ Motor de cálculo vetorizado em **NumPy** ($< 1$ ms de processamento para 8.760 
 * Audita o **Passivo de Carbono** ($tCO_2e/$ano) via fator médio do SIN (MCTI) e a **Exposição Financeira** no MCP da CCEE.
 * Gera painéis gráficos (matplotlib) demonstrando o Efeito Ferranti, limites de tensão do ONS e a inversão de viés conforme o carregamento da linha.
 
-## Como Executar
-
-1. Clone este repositório:
-
-```bash
-git clone https://github.com/RuizJGG/TCC-2026.git
-
-```
-
-2. Instale as dependências requeridas:
-
-```bash
-pip install numpy pandas matplotlib pyarrow
-
-```
-
-3. Certifique-se de que as bases de dados oficiais do ONS e da CCEE estão alocadas na pasta `dados/` conforme especificado nos scripts.
-4. Execute o simulador principal:
-
-```bash
-python main_simulador.py
-
-```
-
 ## Autor e Agradecimentos
 
 Desenvolvido por **João Gabriel Ruiz Gonçalves** sob orientação do IFSP. O modelo computacional possui código aberto para fomentar a rastreabilidade e a transparência em auditorias climáticas e contábeis no setor elétrico, refutando a justificativa de "alto custo computacional" para aproximações matemáticas.
